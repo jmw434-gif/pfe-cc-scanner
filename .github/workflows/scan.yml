@@ -1,0 +1,27 @@
+name: PFE Covered Call Alert Scanner
+
+on:
+  schedule:
+    # Runs every 15 min on Tue–Thu during 10–12 ET & 3–4 ET (EST)
+    - cron: '*/15 15-16,20 * * 2-4'
+  workflow_dispatch: # Allows manual test run anytime
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - env:
+          TICKER: PFE
+          COST_BASIS: "27.40"
+          BTC_TARGET_PCT: "60"
+          MIN_MONTHLY_YIELD: "1.0"
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_APP_PASSWORD: ${{ secrets.SMTP_APP_PASSWORD }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
+        run: python alert_bot.py
